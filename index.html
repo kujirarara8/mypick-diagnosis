@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mypick｜推し活ショルダー診断</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pink:#FF8FAB;--pink-l:#FFD6E0;--pink-p:#FFF5F8;
+  --lav:#C5A8E8;--lav-l:#F0E8FF;
+  --text:#4A3050;--text-m:#9B88A5;
+  --border:#F0E4F8;--shadow:rgba(200,130,185,0.13);
+  --white:#FFFFFF;
+}
+body{font-family:'M PLUS Rounded 1c',sans-serif;background:#FFFBFD;color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* floating deco */
+.bg-deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bg-deco::before{content:'';position:absolute;top:-80px;right:-80px;width:320px;height:320px;background:radial-gradient(circle,#FFD6E0 0%,transparent 70%);opacity:.45}
+.bg-deco::after{content:'';position:absolute;bottom:-80px;left:-80px;width:280px;height:280px;background:radial-gradient(circle,#F0E8FF 0%,transparent 70%);opacity:.45}
+
+/* floating hearts */
+.hearts{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.heart{position:absolute;font-size:16px;opacity:.18;animation:float linear infinite}
+@keyframes float{0%{transform:translateY(100vh) rotate(0deg);opacity:.18}100%{transform:translateY(-60px) rotate(360deg);opacity:0}}
+
+.app{position:relative;z-index:1;max-width:500px;margin:0 auto;padding:16px 16px 48px}
+
+/* header */
+.hdr{text-align:center;padding:20px 0 6px}
+.logo{font-size:21px;font-weight:900;color:var(--pink);letter-spacing:.12em}
+.logo-sub{font-size:11px;color:var(--text-m);margin-top:2px;letter-spacing:.1em}
+
+/* progress */
+.prog{display:flex;justify-content:center;align-items:center;gap:7px;padding:14px 0 10px}
+.pd{width:7px;height:7px;border-radius:50%;background:var(--border);transition:all .35s ease}
+.pd.done{background:var(--pink-l)}
+.pd.active{background:var(--pink);width:22px;border-radius:4px}
+
+/* screen */
+.scr{display:none;animation:fadeUp .38s ease}
+.scr.on{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* card */
+.card{background:var(--white);border-radius:24px;padding:26px 22px;box-shadow:0 4px 28px var(--shadow);border:1.5px solid var(--border);margin-bottom:14px}
+
+/* welcome */
+.w-emoji{font-size:56px;text-align:center;display:block;margin-bottom:14px}
+.w-title{font-size:21px;font-weight:900;text-align:center;line-height:1.55;margin-bottom:10px}
+.w-title em{color:var(--pink);font-style:normal}
+.w-desc{font-size:13.5px;color:var(--text-m);text-align:center;line-height:1.9;margin-bottom:22px}
+.badges{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-bottom:22px}
+.badge{background:var(--pink-p);color:var(--pink);font-size:11.5px;font-weight:800;padding:6px 13px;border-radius:20px;border:1.5px solid var(--pink-l)}
+
+/* step header */
+.s-num{display:inline-block;background:linear-gradient(135deg,#FF8FAB,#FFB3C8);color:white;font-size:10.5px;font-weight:900;padding:3px 11px;border-radius:20px;margin-bottom:9px;letter-spacing:.05em}
+.s-title{font-size:17px;font-weight:900;margin-bottom:6px;line-height:1.45}
+.s-title em{color:var(--pink);font-style:normal}
+.s-desc{font-size:12.5px;color:var(--text-m);margin-bottom:18px;line-height:1.8}
+
+/* counter */
+.counter{text-align:center;font-size:12.5px;font-weight:800;color:var(--text-m);margin-bottom:14px;padding:8px 14px;background:var(--pink-p);border-radius:20px}
+.counter em{color:var(--pink);font-style:normal}
+
+/* color grid */
+.cgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:18px}
+@media(max-width:380px){.cgrid{grid-template-columns:repeat(4,1fr)}}
+.ci{display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:transform .2s}
+.ci:hover{transform:translateY(-2px)}
+.cs{width:46px;height:46px;border-radius:50%;border:2.5px solid transparent;position:relative;transition:all .22s;box-shadow:0 2px 7px rgba(0,0,0,.1)}
+.ci.sel .cs{border-color:var(--pink);transform:scale(1.12);box-shadow:0 4px 14px rgba(255,143,171,.45)}
+.ci.sel .cs::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:white;font-size:17px;font-weight:900;text-shadow:0 1px 3px rgba(0,0,0,.45);background:rgba(0,0,0,.18);border-radius:50%}
+.cn{font-size:9.5px;color:var(--text-m);text-align:center;margin-top:4px;font-weight:700;line-height:1.2}
+.ci.sel .cn{color:var(--pink)}
+
+/* style grid */
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.si{background:var(--pink-p);border:2px solid var(--border);border-radius:18px;padding:18px 10px;text-align:center;cursor:pointer;transition:all .22s}
+.si:hover{border-color:var(--pink-l);transform:translateY(-2px);box-shadow:0 4px 14px var(--shadow)}
+.si.sel{border-color:var(--pink);background:white;box-shadow:0 4px 18px rgba(255,143,171,.22)}
+.se{font-size:28px;display:block;margin-bottom:7px}
+.sn{font-size:13.5px;font-weight:900;color:var(--text)}
+.ss{font-size:11px;color:var(--text-m);margin-top:3px}
+
+/* option picker */
+.opick{background:var(--lav-l);border-radius:16px;padding:16px;margin-bottom:16px;border:1.5px solid var(--lav);display:none}
+.opick.show{display:block;animation:fadeUp .3s ease}
+.opick-title{font-size:12.5px;font-weight:900;color:var(--text);margin-bottom:12px;text-align:center}
+.ochips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.oc{background:white;border:2px solid var(--lav);border-radius:20px;padding:8px 16px;font-size:13px;font-weight:800;color:var(--text);cursor:pointer;transition:all .2s;font-family:'M PLUS Rounded 1c',sans-serif}
+.oc.sel{background:var(--lav);color:white;border-color:var(--lav)}
+.tulle-warn{font-size:11.5px;color:#E0407A;text-align:center;margin-top:9px;display:none;font-weight:700}
+.tulle-warn.show{display:block}
+
+/* buttons */
+.btn{width:100%;padding:15px;border:none;border-radius:16px;font-family:'M PLUS Rounded 1c',sans-serif;font-size:14.5px;font-weight:900;cursor:pointer;transition:all .22s;letter-spacing:.04em}
+.btn-p{background:linear-gradient(135deg,#FF8FAB,#FFB3C8);color:white;box-shadow:0 4px 18px rgba(255,143,171,.38)}
+.btn-p:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(255,143,171,.5)}
+.btn-p:disabled{background:#E0D0E0;box-shadow:none;cursor:not-allowed;transform:none}
+.btn-s{background:transparent;color:var(--text-m);border:1.5px solid var(--border);margin-top:9px}
+.btn-s:hover{border-color:var(--pink-l);color:var(--pink)}
+.skip{display:block;text-align:center;font-size:12px;color:var(--text-m);margin-top:8px;cursor:pointer;text-decoration:underline}
+
+/* result */
+.r-hdr{text-align:center;margin-bottom:22px}
+.r-emoji{font-size:44px;display:block;margin-bottom:11px}
+.r-title{font-size:19px;font-weight:900;margin-bottom:5px}
+.r-title em{color:var(--pink);font-style:normal}
+.r-sub{font-size:12.5px;color:var(--text-m)}
+.div{height:1px;background:var(--border);margin:18px 0}
+.rs-title{font-size:12.5px;font-weight:900;color:var(--text-m);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.rs-title::before{content:'';display:inline-block;width:4px;height:15px;background:var(--pink);border-radius:2px}
+.rcolors{display:flex;flex-wrap:wrap;gap:10px}
+.rci{display:flex;flex-direction:column;align-items:center;gap:4px}
+.rcs{width:46px;height:46px;border-radius:50%;box-shadow:0 3px 10px rgba(0,0,0,.12);border:2px solid white}
+.rcn{font-size:9.5px;color:var(--text);font-weight:700;text-align:center}
+.ropts{display:flex;flex-wrap:wrap;gap:8px}
+.rotag{background:var(--lav-l);color:var(--text);font-size:13px;font-weight:800;padding:8px 16px;border-radius:20px;border:1.5px solid var(--lav)}
+.tw-badge{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:20px;font-size:13px;font-weight:800}
+.tw-ok{background:#EAF8EA;color:#2A8B2A;border:1.5px solid #AAE8AA}
+.tw-ng{background:var(--pink-p);color:#CC3366;border:1.5px solid var(--pink-l)}
+.dm-box{background:linear-gradient(135deg,var(--pink-p),var(--lav-l));border:1.5px dashed var(--pink);border-radius:18px;padding:18px;text-align:center;margin-bottom:14px}
+.dm-box-title{font-size:13.5px;font-weight:900;color:var(--text);margin-bottom:10px}
+.dm-text{background:white;border-radius:12px;padding:13px 15px;font-size:12.5px;font-weight:500;color:var(--text);line-height:1.9;text-align:left;white-space:pre-wrap;word-break:break-all;font-family:'M PLUS Rounded 1c',sans-serif}
+.copy-btn{margin-top:10px;background:var(--pink);color:white;border:none;border-radius:12px;padding:10px 24px;font-family:'M PLUS Rounded 1c',sans-serif;font-size:13px;font-weight:900;cursor:pointer;transition:all .2s}
+.copy-btn:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(255,143,171,.4)}
+.no-sel{font-size:12px;color:var(--text-m);font-style:italic}
+
+/* 8color special */
+.eight-badge{display:inline-block;background:linear-gradient(135deg,#FFD6E0,#F0E8FF);color:var(--pink);font-size:12px;font-weight:900;padding:5px 14px;border-radius:20px;border:1.5px solid var(--pink-l);margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="bg-deco"></div>
+<div class="hearts" id="hearts"></div>
+
+<div class="app">
+  <div class="hdr">
+    <div class="logo">my pick. 🎀</div>
+    <div class="logo-sub">推し活専用ショップ</div>
+  </div>
+
+  <div class="prog" id="prog">
+    <div class="pd" id="d0"></div>
+    <div class="pd" id="d1"></div>
+    <div class="pd" id="d2"></div>
+    <div class="pd" id="d3"></div>
+  </div>
+
+  <!-- WELCOME -->
+  <div class="scr on" id="s0">
+    <div class="card">
+      <span class="w-emoji">🌸</span>
+      <h1 class="w-title">推し活ショルダー<br><em>カラー診断</em>✨</h1>
+      <p class="w-desc">
+        推しのイメージカラーと<br>あなたのファッションスタイルから<br>
+        世界にひとつのオーダーカラーを見つけよう💕
+      </p>
+      <div class="badges">
+        <span class="badge">🎨 STEP1 担当カラー</span>
+        <span class="badge">💕 STEP2 好きな色</span>
+        <span class="badge">👗 STEP3 スタイル</span>
+      </div>
+      <button class="btn btn-p" onclick="go('s1')">診断スタート ✨</button>
+    </div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="scr" id="s1">
+    <div class="card">
+      <div class="s-num">STEP 1 / 3</div>
+      <h2 class="s-title">推しの<em>担当カラー</em>は？</h2>
+      <p class="s-desc">
+        担当カラー・メンバーカラーを選んでね🌈<br>
+        担当カラーがない場合はイメージカラーでOK！<br>
+        推しが複数いる場合は全員分選べます✨
+      </p>
+      <div class="counter">
+        <em id="c1">0</em>色選択中（何色でもOK）
+      </div>
+      <div class="cgrid" id="cg1"></div>
+      <button class="btn btn-p" onclick="go('s2')">次へ 💕</button>
+      <span class="skip" onclick="go('s2')">選ばずに次へ進む</span>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="scr" id="s2">
+    <div class="card">
+      <div class="s-num">STEP 2 / 3</div>
+      <h2 class="s-title">推しの<em>好きな色</em>は？</h2>
+      <p class="s-desc">
+        推しがよく使う・好きそうな色を選んでね💖<br>
+        複数選択OK！STEP1と同じ色も選んで大丈夫です✨
+      </p>
+      <div class="counter">
+        <em id="c2">0</em>色選択中（何色でもOK）
+      </div>
+      <div class="cgrid" id="cg2"></div>
+      <button class="btn btn-p" onclick="go('s3')">次へ 🎀</button>
+      <span class="skip" onclick="go('s3')">選ばずに次へ進む</span>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="scr" id="s3">
+    <div class="card">
+      <div class="s-num">STEP 3 / 3</div>
+      <h2 class="s-title">どんな<em>雰囲気</em>にしたい？</h2>
+      <p class="s-desc">
+        ファッションのテイストから1つ選んでね👗
+      </p>
+      <div class="sgrid">
+        <div class="si" onclick="pickStyle('kawaii')" id="st-kawaii">
+          <span class="se">🌸</span>
+          <div class="sn">とにかく可愛く</div>
+          <div class="ss">お花・チュール・リボン</div>
+        </div>
+        <div class="si" onclick="pickStyle('natural')" id="st-natural">
+          <span class="se">🍃</span>
+          <div class="sn">ナチュラル系</div>
+          <div class="ss">ウッドビーズ</div>
+        </div>
+        <div class="si" onclick="pickStyle('oshi')" id="st-oshi">
+          <span class="se">💎</span>
+          <div class="sn">推し感を全面に</div>
+          <div class="ss">推し活コード</div>
+        </div>
+        <div class="si" onclick="pickStyle('cool')" id="st-cool">
+          <span class="se">🖤</span>
+          <div class="sn">かっこいい系</div>
+          <div class="ss">ウッドビーズ</div>
+        </div>
+      </div>
+
+      <div class="opick" id="opick">
+        <div class="opick-title">🌸 つけるオプションを選んでね（複数OK）</div>
+        <div class="ochips">
+          <button class="oc" onclick="toggleOpt('お花','oc-flower')" id="oc-flower">🌸 お花</button>
+          <button class="oc" onclick="toggleOpt('チュール','oc-tulle')" id="oc-tulle">🖤 チュール</button>
+          <button class="oc" onclick="toggleOpt('リボン','oc-ribbon')" id="oc-ribbon">🎀 リボン</button>
+        </div>
+        <div class="tulle-warn" id="tw">⚠️ チュールありの場合は2wayになりません</div>
+      </div>
+
+      <button class="btn btn-p" id="nb3" onclick="showResult()" disabled>
+        診断結果を見る ✨
+      </button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="scr" id="s4">
+    <div class="card">
+      <div class="r-hdr">
+        <span class="r-emoji">🎉</span>
+        <div class="r-title">あなたの<em>推し活ショルダー</em></div>
+        <div class="r-sub" id="rsub"></div>
+      </div>
+      <div id="eightBadge" style="display:none;text-align:center;margin-bottom:4px">
+        <span class="eight-badge">✨ 推しが多い！8色プランでご提案します</span>
+      </div>
+
+      <div class="div"></div>
+
+      <div class="rs-title">おすすめカラー</div>
+      <div class="rcolors" id="rcols"></div>
+
+      <div class="div"></div>
+
+      <div class="rs-title">おすすめオプション</div>
+      <div class="ropts" id="ropts"></div>
+
+      <div class="div"></div>
+
+      <div class="rs-title">2way仕様</div>
+      <div id="twbadge"></div>
+
+      <div class="div"></div>
+
+      <div class="dm-box">
+        <div class="dm-box-title">📩 このテキストをコピーしてDMでオーダー！</div>
+        <div class="dm-text" id="dmtxt"></div>
+        <button class="copy-btn" onclick="copyDm()">📋 コピーする</button>
+      </div>
+
+      <button class="btn btn-s" onclick="restart()">🔄 もう一度診断する</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── カラーデータ ──────────────────────────────
+const COLORS = [
+  {id:'orange',      name:'オレンジ',      css:'#FF7700'},
+  {id:'baby_pink',   name:'ベビーピンク',   css:'#FFB7C5'},
+  {id:'pink',        name:'ピンク',        css:'#FF4488'},
+  {id:'red',         name:'レッド',        css:'#CC2222'},
+  {id:'purple1',     name:'パープル①',     css:'#B080D0'},
+  {id:'purple2',     name:'パープル②',     css:'#6622AA'},
+  {id:'black',       name:'ブラック',      css:'#1A1A1A'},
+  {id:'white',       name:'ホワイト',      css:'#F8F8F8', bd:'#DDDDDD'},
+  {id:'gray',        name:'グレー',        css:'#888888'},
+  {id:'navy',        name:'ネイビー',      css:'#1A3055'},
+  {id:'brown1',      name:'ブラウン①',     css:'#7A5244'},
+  {id:'brown2',      name:'ブラウン②',     css:'#8B4513'},
+  {id:'khaki',       name:'カーキ',        css:'#5C6B3A'},
+  {id:'green',       name:'グリーン',      css:'#44BB44'},
+  {id:'yellow',      name:'イエロー',      css:'#FFEE00'},
+  {id:'lgreen',      name:'ライトグリーン', css:'#88EE44'},
+  {id:'mint',        name:'ミントグリーン', css:'#55DDAA'},
+  {id:'lblue',       name:'ライトブルー',  css:'#77CCEE'},
+  {id:'blue',        name:'ブルー',        css:'#1155AA'},
+  {id:'blue_pink',   name:'ブルーピンク',  grad:'linear-gradient(135deg,#4488DD 50%,#FF88CC 50%)'},
+  {id:'pink_yellow', name:'ピンクイエロー', grad:'linear-gradient(135deg,#FF88BB 50%,#FFEE44 50%)'},
+  {id:'beige_pat',   name:'ベージュ柄',    grad:'repeating-linear-gradient(45deg,#D4B896 0px,#D4B896 4px,#EDD9BC 4px,#EDD9BC 8px)'},
+  {id:'brown_pat',   name:'ブラウン柄',    grad:'repeating-linear-gradient(45deg,#6B4226 0px,#6B4226 4px,#A0714F 4px,#A0714F 8px)'},
+  {id:'mono_pat',    name:'白黒パターン',  grad:'repeating-linear-gradient(45deg,#1A1A1A 0px,#1A1A1A 4px,#F5F5F5 4px,#F5F5F5 8px)'},
+  {id:'gold',        name:'ゴールド',      grad:'linear-gradient(135deg,#FFD700,#B8860B,#FFD700)'},
+  {id:'silver',      name:'シルバー',      grad:'linear-gradient(135deg,#E8E8E8,#A0A0A0,#E8E8E8)'},
+  {id:'bronze',      name:'ブロンズ',      grad:'linear-gradient(135deg,#CD7F32,#8B4513,#CD7F32)'},
+];
+
+// ── 状態 ────────────────────────────────────
+let sel1=new Set(), sel2=new Set();
+let style3=null, kawOpts=new Set();
+
+// ── カラーグリッド生成 ────────────────────────
+function buildGrid(id, selSet, countId){
+  const g=document.getElementById(id);
+  COLORS.forEach(c=>{
+    const wrap=document.createElement('div');
+    wrap.className='ci'; wrap.id=`${id}-${c.id}`;
+    const sw=document.createElement('div');
+    sw.className='cs';
+    if(c.grad) sw.style.background=c.grad;
+    else sw.style.backgroundColor=c.css;
+    if(c.bd) sw.style.borderColor=c.bd;
+    const nm=document.createElement('div');
+    nm.className='cn'; nm.textContent=c.name;
+    wrap.append(sw,nm);
+    wrap.onclick=()=>{
+      if(selSet.has(c.id)){selSet.delete(c.id);wrap.classList.remove('sel')}
+      else{selSet.add(c.id);wrap.classList.add('sel')}
+      document.getElementById(countId).textContent=selSet.size;
+    };
+    g.appendChild(wrap);
+  });
+}
+
+// ── 画面遷移 ──────────────────────────────────
+function go(id){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  updateProg(id);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function updateProg(id){
+  const map={s0:-1,s1:0,s2:1,s3:2,s4:3};
+  const cur=map[id]??-1;
+  for(let i=0;i<4;i++){
+    const d=document.getElementById('d'+i);
+    d.className='pd';
+    if(i<cur) d.classList.add('done');
+    else if(i===cur) d.classList.add('active');
+  }
+}
+
+// ── STEP3 スタイル選択 ─────────────────────────
+function pickStyle(s){
+  style3=s;
+  document.querySelectorAll('.si').forEach(el=>el.classList.remove('sel'));
+  document.getElementById('st-'+s).classList.add('sel');
+  const pk=document.getElementById('opick');
+  if(s==='kawaii'){
+    pk.classList.add('show');
+    checkKawaiiBtn();
+  } else {
+    pk.classList.remove('show');
+    kawOpts.clear();
+    resetKawaiiChips();
+    document.getElementById('nb3').disabled=false;
+  }
+}
+
+function toggleOpt(opt,chipId){
+  const chip=document.getElementById(chipId);
+  if(kawOpts.has(opt)){kawOpts.delete(opt);chip.classList.remove('sel')}
+  else{kawOpts.add(opt);chip.classList.add('sel')}
+  const tw=document.getElementById('tw');
+  kawOpts.has('チュール')?tw.classList.add('show'):tw.classList.remove('show');
+  checkKawaiiBtn();
+}
+
+function checkKawaiiBtn(){
+  document.getElementById('nb3').disabled=(kawOpts.size===0);
+}
+
+function resetKawaiiChips(){
+  ['oc-flower','oc-tulle','oc-ribbon'].forEach(id=>{
+    document.getElementById(id).classList.remove('sel');
+  });
+  document.getElementById('tw').classList.remove('show');
+}
+
+// ── 結果計算・表示 ─────────────────────────────
+function showResult(){
+  const merged=[...new Set([...sel1,...sel2])];
+  const max=merged.length>4?8:4;
+  const picks=merged.slice(0,max).map(id=>COLORS.find(c=>c.id===id)).filter(Boolean);
+
+  let opts=[];
+  if(style3==='kawaii') opts=[...kawOpts];
+  else if(style3==='natural') opts=['ウッドビーズ'];
+  else if(style3==='oshi')    opts=['推し活コード'];
+  else if(style3==='cool')    opts=['ウッドビーズ'];
+
+  const hasTulle=opts.includes('チュール');
+
+  // sub text
+  const rsub=document.getElementById('rsub');
+  if(merged.length===0) rsub.textContent='カラーは選択されていません。DMでご相談ください💕';
+  else if(picks.length>4) rsub.textContent='推しがいっぱい！8色プランでご提案します🎊';
+  else rsub.textContent=`${picks.length}色プランでご提案します🌸`;
+
+  document.getElementById('eightBadge').style.display=picks.length>4?'block':'none';
+
+  // colors
+  const rcols=document.getElementById('rcols');
+  rcols.innerHTML='';
+  if(picks.length===0){
+    rcols.innerHTML='<p class="no-sel">カラーを選ぶとここに表示されます✨</p>';
+  } else {
+    picks.forEach(c=>{
+      const wi=document.createElement('div'); wi.className='rci';
+      const sw=document.createElement('div'); sw.className='rcs';
+      if(c.grad) sw.style.background=c.grad;
+      else sw.style.backgroundColor=c.css;
+      if(c.bd) sw.style.outline=`1.5px solid ${c.bd}`;
+      const nm=document.createElement('div'); nm.className='rcn'; nm.textContent=c.name;
+      wi.append(sw,nm); rcols.appendChild(wi);
+    });
+  }
+
+  // options
+  const ropts=document.getElementById('ropts');
+  ropts.innerHTML='';
+  const emojiMap={'お花':'🌸','チュール':'🖤','リボン':'🎀','ウッドビーズ':'📿','推し活コード':'💎'};
+  if(opts.length===0){
+    ropts.innerHTML='<p class="no-sel">オプションなし</p>';
+  } else {
+    opts.forEach(o=>{
+      const t=document.createElement('div'); t.className='rotag';
+      t.textContent=(emojiMap[o]||'✨')+' '+o;
+      ropts.appendChild(t);
+    });
+  }
+
+  // 2way
+  document.getElementById('twbadge').innerHTML = hasTulle
+    ?'<div class="tw-badge tw-ng">⚠️ チュールありのため2wayになりません</div>'
+    :'<div class="tw-badge tw-ok">✅ 2wayショルダーとして使えます</div>';
+
+  // DM text
+  const cn=picks.length>0 ? picks.map(c=>c.name).join('・') : '（カラーはDMでご相談）';
+  const on=opts.length>0 ? opts.join('・') : 'なし';
+  const tw=hasTulle?'2wayなし（チュールあり）':'2wayあり';
+  document.getElementById('dmtxt').textContent=
+    `オーダーの件でDMします✨\n\n【カラー】${cn}\n【オプション】${on}\n【2way】${tw}`;
+
+  go('s4');
+}
+
+function copyDm(){
+  const t=document.getElementById('dmtxt').textContent;
+  navigator.clipboard.writeText(t).then(()=>{
+    const b=document.querySelector('.copy-btn');
+    b.textContent='✅ コピーしました！';
+    setTimeout(()=>b.textContent='📋 コピーする',2200);
+  });
+}
+
+function restart(){
+  sel1.clear(); sel2.clear(); style3=null; kawOpts.clear();
+  document.querySelectorAll('.ci').forEach(e=>e.classList.remove('sel'));
+  document.querySelectorAll('.si').forEach(e=>e.classList.remove('sel'));
+  resetKawaiiChips();
+  document.getElementById('c1').textContent='0';
+  document.getElementById('c2').textContent='0';
+  document.getElementById('opick').classList.remove('show');
+  document.getElementById('nb3').disabled=true;
+  go('s0');
+}
+
+// ── floating hearts ────────────────────────────
+(function(){
+  const emojis=['💕','🌸','✨','💗','🎀','💖','🌷'];
+  const c=document.getElementById('hearts');
+  for(let i=0;i<12;i++){
+    const e=document.createElement('span');
+    e.textContent=emojis[i%emojis.length];
+    e.style.cssText=`
+      position:absolute;
+      left:${Math.random()*100}%;
+      font-size:${12+Math.random()*10}px;
+      animation-duration:${8+Math.random()*10}s;
+      animation-delay:${-Math.random()*12}s;
+    `;
+    e.className='heart';
+    c.appendChild(e);
+  }
+})();
+
+// ── init ──────────────────────────────────────
+buildGrid('cg1', sel1, 'c1');
+buildGrid('cg2', sel2, 'c2');
+updateProg('s0');
+</script>
+</body>
+</html>
